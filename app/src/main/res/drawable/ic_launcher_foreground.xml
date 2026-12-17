@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Frosted glass shield silhouette -->
+    <path
+        android:fillColor="#33FFFFFF"
+        android:pathData="M54,24 L76,32 V54 C76,68.5 66.5,80.2 54,85 C41.5,80.2 32,68.5 32,54 V32 Z" />
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M54,24 L76,32 V54 C76,68.5 66.5,80.2 54,85 C41.5,80.2 32,68.5 32,54 V32 Z"
+        android:strokeColor="#CCFFFFFF"
+        android:strokeWidth="2.4" />
+    <!-- Lock shackle & body inside shield -->
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M46,51 V45 C46,40.6 49.6,37 54,37 C58.4,37 62,40.6 62,45 V51"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeLineCap="round"
+        android:strokeWidth="3.2" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M44,51 H64 C65.7,51 67,52.3 67,54 V66 C67,67.7 65.7,69 64,69 H44 C42.3,69 41,67.7 41,66 V54 C41,52.3 42.3,51 44,51 Z" />
+    <path
+        android:fillColor="#FF15325E"
+        android:pathData="M54,57 C55.66,57 57,58.34 57,60 C57,61.1 56.4,62.06 55.5,62.58 V65 H52.5 V62.58 C51.6,62.06 51,61.1 51,60 C51,58.34 52.34,57 54,57 Z" />
+</vector>
