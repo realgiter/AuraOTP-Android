@@ -12,6 +12,16 @@ A native **Kotlin + Jetpack Compose** TOTP (RFC 6238) authenticator for Android 
 
 ---
 
+## Screenshots
+
+| Light Mode | Dark Mode | On-Disk Ciphertext Inspection | Unlocked Raw Key (In-Memory) |
+| :---: | :---: | :---: | :---: |
+| <img src="docs/screenshots/home-light.png" width="210" alt="Light Mode" /> | <img src="docs/screenshots/home-dark.png" width="210" alt="Dark Mode" /> | <img src="docs/screenshots/ciphertext-inspect.png" width="210" alt="Ciphertext Inspection" /> | <img src="docs/screenshots/raw-key-reveal.png" width="210" alt="Raw Key Viewer" /> |
+
+*(All accounts and keys shown above are synthetic demo fixtures.)*
+
+---
+
 ## Why AuraOTP?
 
 Most authenticators either store secrets unencrypted, sync them to a cloud account, or protect the entire vault with a single master password—meaning one unlock exposes every account at once.

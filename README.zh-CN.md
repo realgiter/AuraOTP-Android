@@ -12,6 +12,16 @@
 
 ---
 
+## 界面预览
+
+| 浅色毛玻璃 | 深色极光 | 本地存储密文核验 | 解密后查看原始 Key |
+| :---: | :---: | :---: | :---: |
+| <img src="docs/screenshots/home-light.png" width="210" alt="浅色模式" /> | <img src="docs/screenshots/home-dark.png" width="210" alt="深色模式" /> | <img src="docs/screenshots/ciphertext-inspect.png" width="210" alt="密文核验弹窗" /> | <img src="docs/screenshots/raw-key-reveal.png" width="210" alt="查看原始 Key 弹窗" /> |
+
+*（以上截图均为虚拟演示账号与公开测试密钥，不含任何真实数据。）*
+
+---
+
 ## 核心安全设计
 
 1. **每条数据独立密码（无主密码，不做批量解锁）**：
