@@ -1,30 +1,72 @@
-# AuraOTP — 零明文独立加密 Android TOTP 验证器
+# AuraOTP — Zero-Plaintext Per-Entry Encrypted Android TOTP Authenticator
 
-原生 Kotlin + Jetpack Compose 开发的 Android TOTP 动态口令验证器，采用类 Apple / iOS 精致毛玻璃卡片质感。
+**English** | [简体中文](README.zh-CN.md)
 
-## 核心安全设计
+[![Android CI](https://github.com/realgiter/AuraOTP-Android/actions/workflows/android-ci.yml/badge.svg)](https://github.com/realgiter/AuraOTP-Android/actions/workflows/android-ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Android](https://img.shields.io/badge/Android-8.0%2B%20(API%2026)-3DDC84.svg)](https://github.com/realgiter/AuraOTP-Android/releases)
 
-1. **每条数据独立密码**：没有主密码，也不做批量解锁。每条 TOTP 记录使用独立密码、独立随机 16 字节 Salt 和 12 字节 IV，并绑定条目 ID 作为 GCM AAD。
-2. **先设密码 → 再输 Key（全程纯内存）**：
-   - 步骤 1：先在弹窗中设置该条目的专属加密密码（仅暂存内存 `CharArray`）。
-   - 步骤 2：再输入服务名、账号与 Base32 密钥（或粘贴 `otpauth://totp/...` 链接）。
-   - 点击保存后在内存中通过 **PBKDF2-HMAC-SHA256 (120,000 次迭代) + AES-256-GCM** 加密，**落盘仅写入密文**，密码与原始密钥立即覆写清零（`fill(0)`）。
-3. **纯内存解密与自动锁定**：
-   - 首页卡片默认锁定，点击单张卡片后弹出独立解密弹窗，密码校验通过后仅在内存中临时计算动态码与圆环倒计时，绝不将明文写入存储。
-   - 支持单卡立即锁定、顶部一键全锁、切后台自动清零内存锁定。
-   - 默认启用 `FLAG_SECURE` 防截屏/防最近任务预览、剪贴板敏感标记（Android 13+）及禁用云备份（`allowBackup="false"`）。
-4. **本地密文可核验 & 解密后查看原始 Key**：
-   - 每张卡片均提供「查看本地密文」按钮，可直接查看落盘的 Salt、IV 与 AES-GCM 密文。
-   - 卡片解密后，右上角会出现蓝色「钥匙」按钮（密文核验弹窗内也提供快捷入口），可仅在内存中临时查看并复制还原后的原始 Base32 Key；关闭弹窗、锁定、切后台或删除条目时自动清除。
+A native **Kotlin + Jetpack Compose** TOTP (RFC 6238) authenticator for Android with an Apple-inspired frosted glass interface, built around **zero-plaintext persistence** and **per-entry independent password encryption**.
 
-## 构建与运行
+> **Offline by design**: AuraOTP requests **no network permission (`INTERNET`)**, stores zero passwords or password hashes, and never writes plaintext TOTP secrets to disk.
 
-- 环境要求：Android Studio Ladybug+（或 JDK 17 + Android SDK 35）
-- 使用 Android Studio 打开项目根目录
-- 运行单元测试：`./gradlew testDebugUnitTest`
-- 编译 Debug APK：`./gradlew assembleDebug`
-- 也可在仓库 **Actions** 页面下载每次自动构建生成的 `AuraOTP-Android-APK`（或在 **Releases** 页面下载标签发布版）
+---
 
-## 开源协议
+## Why AuraOTP?
 
-本项目采用 [MIT License](LICENSE) 开源。
+Most authenticators either store secrets unencrypted, sync them to a cloud account, or protect the entire vault with a single master password—meaning one unlock exposes every account at once.
+
+**AuraOTP** is designed for isolating high-value accounts:
+- Every TOTP entry has its **own independent password**, **independent 16-byte random Salt**, and **12-byte random GCM IV**.
+- Unlocking one card decrypts **only that card in RAM**—all other entries remain encrypted ciphertext.
+- You can inspect the exact on-disk ciphertext (`Salt`, `IV`, `AES-GCM ciphertext + tag`) directly from any card to verify zero-plaintext storage.
+
+---
+
+## Core Security Architecture
+
+1. **Per-Entry Independent Encryption (No Master Password)**
+   - Key derivation: `PBKDF2WithHmacSHA256` (**120,000 iterations**, 256-bit key).
+   - Authenticated encryption: `AES-256-GCM` (128-bit auth tag) with each entry's unique UUID bound as **AAD** to prevent cross-entry ciphertext swapping or tampering.
+   - No password hash is stored; wrong passwords fail GCM tag authentication directly.
+2. **Two-Step Add Flow (Password First → Key in RAM)**
+   - **Step 1**: Set the independent password for the new entry (staged strictly in an in-memory `CharArray`).
+   - **Step 2**: Enter the remark and Base32 secret (or paste a standard `otpauth://totp/...` URI for auto-parsing).
+   - On save, encryption happens in memory, **only ciphertext is written atomically to disk**, and temporary key/password buffers are immediately zeroed (`fill(0)`).
+3. **In-Memory Decryption & Auto-Lock**
+   - Cards stay locked by default. Tapping a locked card prompts for its independent password and decrypts the secret bytes strictly in RAM to generate live TOTP codes (`SHA-1 / SHA-256 / SHA-512`, `6 / 8 digits`).
+   - Supports single-card lock, one-tap **Lock All**, and automatic memory zeroing when the app moves to the background.
+   - Enables Android `FLAG_SECURE` (blocks screenshots and recents previews), `ClipDescription.EXTRA_IS_SENSITIVE` (Android 13+ sensitive clipboard hiding), and disables Android cloud/device backups (`allowBackup="false"`).
+4. **Ciphertext Transparency & Unlocked Raw Key Viewer**
+   - Tap the eye icon on any card to inspect the exact encrypted fields stored on disk.
+   - Once a card is decrypted, a blue **Key** button appears (also accessible inside the ciphertext dialog) to temporarily reconstruct and view/copy the original Base32 key in memory. Closing the dialog, locking the card, backgrounding the app, or deleting the entry clears it immediately.
+5. **Zero-Plaintext Encrypted Backup & Restore**
+   - Export and merge-import encrypted `.json` backups via Android Storage Access Framework (no storage permissions required) with automatic UUID deduplication.
+
+---
+
+## Download
+
+- **Prebuilt APK**: Download the latest APK from [GitHub Releases](https://github.com/realgiter/AuraOTP-Android/releases).
+- **CI Artifacts**: Every push to `main` runs unit tests and builds `AuraOTP-Android-APK` in [GitHub Actions](https://github.com/realgiter/AuraOTP-Android/actions).
+
+---
+
+## Build & Test Locally
+
+- **Requirements**: Android Studio Ladybug+ (or JDK 17 + Android SDK 35)
+- Open the repository root in Android Studio, or run from the terminal:
+
+```bash
+# Run unit tests (crypto, RFC 6238 vectors, Base32 round-trip, zero-plaintext storage)
+./gradlew testDebugUnitTest
+
+# Build Debug APK (outputs to app/build/outputs/apk/debug/app-debug.apk)
+./gradlew assembleDebug
+```
+
+---
+
+## License
+
+This project is licensed under the [MIT License](LICENSE).
